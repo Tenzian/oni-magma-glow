@@ -1,0 +1,56 @@
+# oni-magma-glow
+
+An Oxygen Not Included mod that makes every magma cell a real light source. Darkness mods that
+read a cell's lux (`Grid.LightIntensity`), or reveal fog of war from light, then treat magma like
+any other lamp.
+
+**How it works:**
+
+Once a second the mod scans the grid. Each magma cell gets its own `LightGridEmitter`, the same
+class every lamp uses, and a cell that stops being magma has its emitter removed. Interior magma
+cells glow too, not only the surface. Light is blocked by solid cells and passes through liquid.
+There is no on-screen glow, only lux.
+
+**Requirements:**
+
+- .NET 10 SDK.
+- Oxygen Not Included installed. If it is not at the default path in the `.csproj`, pass
+  `-p:OniManaged="<game folder>\OxygenNotIncluded_Data\Managed"` to `dotnet build`.
+- Internet access for the first build, to restore three NuGet packages: `PLib` (the options screen),
+  `Lib.Harmony.Ref` (compile-time Harmony, matched to the game's 2.4.2) and
+  `ILRepack.Lib.MSBuild.Task`. `ILRepack.targets` merges PLib into `MagmaGlow.dll`, so the mod
+  stays a single file.
+
+**Build and deploy:**
+
+    dotnet build -c Release
+
+The build copies `MagmaGlow.dll`, `mod.yaml` and `mod_info.yaml` to
+`Documents\Klei\OxygenNotIncluded\mods\Dev\oni-magma-glow`.
+
+**Check it worked:**
+
+1. Enable _Magma Glow_ in the _Mods_ screen and load a colony with magma.
+2. Search `Player.log` for `[oni-magma-glow] first scan`. It reports how many magma cells were lit
+   and how long the first scan took.
+3. Open the _Lights_ overlay and hover over magma. The hover text shows the cell's lux.
+
+**Brightness:**
+
+The _Options_ button on the mod's entry in the _Mods_ screen sets the light per magma cell, in lux.
+The default is 300. For comparison, a floor lamp gives 1000 lux and the game calls anything under
+500 lux "very low light". Emitters add up, so a magma cell surrounded by magma is about nine times
+the setting, while open cells next to magma get less. A change applies the next time a colony is
+loaded. The value is stored in `config.json` in the mod's folder.
+
+`Radius` at the top of `MagmaGlow.cs` is fixed at 1 and is not an option.
+
+**Known limits:**
+
+- Light from a magma cell is worked out when its emitter is created, so digging or building next to
+  magma does not change what it lights until that magma cell next changes.
+- Fear The Darkness has its own _Glowing magma_ option, on by default. With both mods active the
+  light adds up. Turn that option off in Fear The Darkness if you want only this mod's light.
+- Performance: the first scan of a save with 3,900 magma cells took 3 ms, and the magma biome
+  was played on the official Mono build without trouble. Worldgens with much more magma, such as
+  volcanic, have not been measured.
