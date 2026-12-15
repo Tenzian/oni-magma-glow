@@ -39,8 +39,10 @@ The build copies `MagmaGlow.dll`, `mod.yaml` and `mod_info.yaml` to
 
 The _Options_ button on the mod's entry in the _Mods_ screen sets the light per magma cell, in lux.
 The default is 300. For comparison, a floor lamp gives 1000 lux and the game calls anything under
-500 lux "very low light". Emitters add up, so a magma cell surrounded by magma is about nine times
-the setting, while open cells next to magma get less. A change applies the next time a colony is
+500 lux "very low light". Each magma cell lights itself and the four cells directly beside it (not
+the diagonals, and solid cells are skipped), and light from neighbouring magma cells adds up. So a
+magma cell surrounded by magma is five times the setting, an open cell beside a flat magma edge is
+one times the setting, and cells two away get nothing. A change applies the next time a colony is
 loaded. The value is stored in `config.json` in the mod's folder.
 
 `Radius` at the top of `MagmaGlow.cs` is fixed at 1 and is not an option.
