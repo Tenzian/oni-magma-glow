@@ -9,7 +9,11 @@ any other lamp.
 Once a second the mod scans the grid. Each magma cell gets its own `LightGridEmitter`, the same
 class every lamp uses, and a cell that stops being magma has its emitter removed. Interior magma
 cells glow too, not only the surface. Light is blocked by solid cells and passes through liquid.
-There is no on-screen glow, only lux.
+
+On its own the game tints any cell with lux above zero as lit, so lit magma looks brighter, but the
+brightness setting makes no visible difference. No coloured light is drawn around the magma, as it
+is for shine bugs or lumen quartz. A darkness mod that scales visibility with lux, such as Darkness
+Not Excluded, is what makes the setting visible.
 
 **Requirements:**
 
@@ -44,6 +48,17 @@ the diagonals, and solid cells are skipped), and light from neighbouring magma c
 magma cell surrounded by magma is five times the setting, an open cell beside a flat magma edge is
 one times the setting, and cells two away get nothing. A change applies the next time a colony is
 loaded. The value is stored in `config.json` in the mod's folder.
+
+**Choosing a brightness with a darkness mod:**
+
+Pick the setting relative to the mod's thresholds. Darkness Not Excluded's _Lux threshold_, the lux
+at which a tile is fully visible, defaults to 1000. At the default setting of 300, magma cells with
+magma on at least three sides reach it, because they get four or five times the setting. Corner
+cells and thin streams get less, and the open cells beside magma are only partly lit. Raising the
+setting past the threshold changes only those cells beside the magma. That mod also gives unlit
+cells near lit ones an implied light level, so the visible fade reaches a few cells further than
+the real light does. Its decor and lit workspace thresholds default to 1000, and its limit for
+sleeping to 500. All of these can be changed in its options.
 
 `Radius` at the top of `MagmaGlow.cs` is fixed at 1 and is not an option.
 
